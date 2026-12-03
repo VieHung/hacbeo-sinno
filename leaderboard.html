@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bảng xếp hạng — Hạc béo chạy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 40 640 640"><rect x="120" y="40" width="640" height="640" rx="120" fill="%23fff"/><polygon points="488,180 574,96 574,262 488,344" fill="%233b4a6e"/><polygon points="582,96 700,212 582,212" fill="%23f2cf4a"/><polygon points="575,270 658,352 575,434 492,352" fill="%23e5413a"/><polygon points="664,362 664,526 584,444" fill="%23f2cf4a"/><polygon points="542,420 660,538 542,656" fill="%233b4a6e"/><polygon points="532,420 532,656 296,656" fill="%23f2cf4a"/><polygon points="182,416 516,416 350,582" fill="%23e5413a"/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -18,6 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pr
 #d3{left:8%;bottom:0;width:30%;height:16px;background:var(--yel);transform:skewX(-30deg)}
 main{position:relative;z-index:1;width:min(860px,100%);margin:0 auto;padding:clamp(16px,4vw,40px) 16px 48px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{flex:none;display:grid;place-items:center;width:clamp(52px,9vw,84px);height:clamp(52px,9vw,84px);background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:3px 3px 0 var(--line)}
+.ttlw{display:flex;align-items:center;gap:clamp(10px,2vw,18px)}.logo svg{width:72%;height:auto}
 h1{margin:0;font-weight:900;font-size:clamp(30px,6vw,56px);line-height:1.05;letter-spacing:.01em}
 h1 span{display:inline-block;color:#fff;padding:2px 12px;margin:2px 0}
 h1 .r{background:var(--red)}h1 .n{background:var(--navy)}
@@ -56,7 +59,8 @@ footer{margin-top:14px;font-size:13px;color:var(--mute);font-weight:700}
 <div class="deco" id="d1"></div><div class="deco" id="d2"></div><div class="deco" id="d3"></div>
 <main>
  <header>
-  <h1><span class="r">BẢNG XẾP HẠNG</span><br><span class="n">HẠC BÉO CHẠY</span></h1>
+  <div class="ttlw"><span class="logo"><svg width="60" height="65" viewBox="170 84 540 584" aria-hidden="true"><polygon points="488,180 574,96 574,262 488,344" fill="#3b4a6e"/><polygon points="582,96 700,212 582,212" fill="#f2cf4a"/><polygon points="575,270 658,352 575,434 492,352" fill="#e5413a"/><polygon points="664,362 664,526 584,444" fill="#f2cf4a"/><polygon points="542,420 660,538 542,656" fill="#3b4a6e"/><polygon points="532,420 532,656 296,656" fill="#f2cf4a"/><polygon points="182,416 516,416 350,582" fill="#e5413a"/></svg></span>
+  <h1><span class="r">BẢNG XẾP HẠNG</span><br><span class="n">HẠC BÉO CHẠY</span></h1></div>
   <div class="meta">
    <span class="live off" id="live"><i></i><span id="liveT">Đang kết nối…</span></span>
    <span class="count" id="count"></span>

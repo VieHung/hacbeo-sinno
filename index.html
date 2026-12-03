@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hạc béo chạy deadline</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 40 640 640"><rect x="120" y="40" width="640" height="640" rx="120" fill="%23fff"/><polygon points="488,180 574,96 574,262 488,344" fill="%233b4a6e"/><polygon points="582,96 700,212 582,212" fill="%23f2cf4a"/><polygon points="575,270 658,352 575,434 492,352" fill="%23e5413a"/><polygon points="664,362 664,526 584,444" fill="%23f2cf4a"/><polygon points="542,420 660,538 542,656" fill="%233b4a6e"/><polygon points="532,420 532,656 296,656" fill="%23f2cf4a"/><polygon points="182,416 516,416 350,582" fill="%23e5413a"/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -28,6 +29,7 @@ body:not(.studio) .deco{opacity:0}
 #d4{left:16%;bottom:0;width:30%;height:16px;background:var(--yel);transform:skewX(-30deg)}
 #nav{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:5}
 #nav>*{pointer-events:auto}
+.logo{flex:none;display:grid;place-items:center;width:36px;height:36px;background:#fff;border:2px solid var(--line);border-radius:10px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 12px 4px 6px;box-shadow:3px 3px 0 var(--line);min-height:48px}
 .tabs{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px;box-shadow:3px 3px 0 var(--line)}
 .tab{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:800 15px "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:none}
@@ -93,7 +95,7 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
 <canvas id="c" tabindex="0" aria-label="Hạc béo 3D"></canvas>
 <div class="deco" id="d1"></div><div class="deco" id="d2"></div><div class="deco" id="d3"></div><div class="deco" id="d4"></div>
 <nav id="nav">
- <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 18 15 6 13 19Z" fill="#e5413a"/><path d="M15 6 25 10 17 15Z" fill="#f7c948"/><path d="M13 19 26 21 17 27Z" fill="#3a3f8f"/><path d="M4 19 13 19 9 27Z" fill="#e5413a"/></svg><span id="bname">Hạc béo</span></div>
+ <div class="brand"><span class="logo"><svg width="24" height="26" viewBox="170 84 540 584" aria-hidden="true"><polygon points="488,180 574,96 574,262 488,344" fill="#3b4a6e"/><polygon points="582,96 700,212 582,212" fill="#f2cf4a"/><polygon points="575,270 658,352 575,434 492,352" fill="#e5413a"/><polygon points="664,362 664,526 584,444" fill="#f2cf4a"/><polygon points="542,420 660,538 542,656" fill="#3b4a6e"/><polygon points="532,420 532,656 296,656" fill="#f2cf4a"/><polygon points="182,416 516,416 350,582" fill="#e5413a"/></svg></span><span id="bname">Hạc béo</span></div>
  <div class="tabs" role="tablist"><button class="tab" id="tIntro" role="tab" aria-selected="true">Giới thiệu</button><button class="tab" id="tCustom" role="tab" aria-selected="false">Tuỳ chỉnh</button><button class="tab" id="tRun" role="tab" aria-selected="false">Chạy</button></div>
  <a class="navlink" id="lbNav" href="leaderboard.html" target="_blank" rel="noopener" aria-label="Bảng xếp hạng" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V9h4v7zM7 16V4h4v12zM12 16v-5h4v5z" fill="#f7c948" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Bảng xếp hạng</span></a>
  <button id="snd" title="Âm thanh (M)" aria-label="Âm thanh: bật"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"></svg><span class="sl">Âm: bật</span></button>
@@ -241,8 +243,10 @@ function drawEye(g,expr,backRight,hood){g.clearRect(0,0,256,256);g.save();g.tran
     g.restore();g.strokeStyle=ink;g.lineWidth=4;g.beginPath();g.moveTo(62,-6);g.quadraticCurveTo(8,50,-60,2);g.stroke();
     g.lineWidth=10;g.beginPath();g.moveTo(-60,2);g.quadraticCurveTo(-4,cy,62,-6);g.stroke();lash(62,-6)}
   g.restore()}
-const crestTex=ctex(256,256,(g)=>{g.lineJoin='round';const P=(pts,col)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#1d1d2b';g.lineWidth=4;g.stroke()};
-  P([[38,96],[118,52],[104,138]],'#e5413a');P([[124,66],[166,94],[140,134],[104,104]],'#f7c948');P([[146,126],[214,146],[160,196]],'#3a3f8f');P([[86,146],[138,156],[102,206]],'#e5413a');P([[176,46],[210,66],[180,86]],'#f7c948');P([[60,150],[86,150],[70,180]],'#3a3f8f')});
+// wing crest: the SINNO tangram crane (same pieces as the logo); drawn narrow + mirrored because the
+// decal stretches ~1.9x across the wing and its +u runs toward the tail
+const crestTex=ctex(256,256,(g)=>{g.lineJoin='round';const P=(pts,col)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#1d1d2b';g.lineWidth=3;g.stroke()};
+  P([[118.4,53.5],[101.2,21.6],[101.2,84.6],[118.4,115.8]],'#3b4a6e');P([[99.6,21.6],[76.0,65.6],[99.6,65.6]],'#f2cf4a');P([[101.0,87.7],[84.4,118.8],[101.0,150.0],[117.6,118.8]],'#e5413a');P([[83.2,122.6],[83.2,185.0],[99.2,153.8]],'#f2cf4a');P([[107.6,144.7],[84.0,189.5],[107.6,234.4]],'#3b4a6e');P([[109.6,144.7],[109.6,234.4],[156.8,234.4]],'#f2cf4a');P([[179.6,143.2],[112.8,143.2],[146.0,206.2]],'#e5413a');});
 
 /* ===== the crane ===== */
 function buildCrane(o){
