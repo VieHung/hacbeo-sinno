@@ -1,8 +1,8 @@
 // Leaderboard client (Supabase REST + RPC). Shared by the game (index.html) and the dashboard (leaderboard.html).
 // The anon key is meant to be public: everything it can do is defined in supabase/schema.sql
 // (sign in with email + PIN, submit runs, rename, read the leaderboard view — nothing else).
-export const LB_URL = '';   // e.g. https://abcdefgh.supabase.co
-export const LB_KEY = '';   // the project's "anon public" / publishable key
+export const LB_URL = 'https://qxzppetusdvrefmmnmxf.supabase.co';   // e.g. https://abcdefgh.supabase.co
+export const LB_KEY = 'sb_publishable_p7FnVVzWn8DPDUFJlnrtpg_dUQlgLX_';   // the project's "anon public" / publishable key
 
 export const enabled = () => !!(LB_URL && LB_KEY);
 const headers = (extra = {}) => ({ apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY, ...extra });
