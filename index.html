@@ -33,7 +33,11 @@ body:not(.studio) .deco{opacity:0}
 .tab{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:800 15px "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:none}
 .tab[aria-selected=true]{background:var(--navy);color:#fff}
 #tRun[aria-selected=true],#tRun:hover{background:var(--red);color:#fff}
-#snd{margin-left:auto}
+#snd{margin-left:auto;display:inline-flex;align-items:center;gap:6px}#snd .ico{flex:none}
+.navlink{display:inline-flex;align-items:center;gap:6px;font:800 15px "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;text-decoration:none;box-shadow:3px 3px 0 var(--line)}
+.navlink:focus-visible{outline:3px solid var(--yel);outline-offset:2px}.navlink svg{flex:none}
+#lbNav{margin-left:auto}#lbNav:not([hidden])~#snd{margin-left:0}
+.acct a{color:var(--ink);font-weight:800}
 button{font:800 15px "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 button.pri{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--line)}
@@ -80,7 +84,8 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
 .stats{display:flex;gap:22px;margin:10px 0 4px;flex-wrap:wrap}
 .stats div{font-size:13px;color:var(--mute);font-weight:700}
 .stats b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-@media(max-width:760px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44vh;padding:14px}.brand span{display:none}.tab{padding:0 11px;font-size:14px}#d2,#d3{display:none}#count{font-size:80px}#snd{padding:0 10px}}
+@media(max-width:760px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44vh;padding:14px}.brand span{display:none}.tab{padding:0 11px;font-size:14px}#d2,#d3{display:none}#count{font-size:80px}#snd{padding:0 10px}.navlink{padding:0 10px}.navlink span{display:none}}
+@media(max-width:520px){#nav{gap:6px}.brand{display:none}.tab{padding:0 9px;font-size:13px}#snd .sl{display:none}}
 @media(prefers-reduced-motion:reduce){button.pri:active{transform:none}}
 </style>
 </head>
@@ -90,7 +95,8 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
 <nav id="nav">
  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 18 15 6 13 19Z" fill="#e5413a"/><path d="M15 6 25 10 17 15Z" fill="#f7c948"/><path d="M13 19 26 21 17 27Z" fill="#3a3f8f"/><path d="M4 19 13 19 9 27Z" fill="#e5413a"/></svg><span id="bname">Hạc béo</span></div>
  <div class="tabs" role="tablist"><button class="tab" id="tIntro" role="tab" aria-selected="true">Giới thiệu</button><button class="tab" id="tCustom" role="tab" aria-selected="false">Tuỳ chỉnh</button><button class="tab" id="tRun" role="tab" aria-selected="false">Chạy</button></div>
- <button id="snd" title="Âm thanh (M)">Âm: bật</button>
+ <a class="navlink" id="lbNav" href="leaderboard.html" target="_blank" rel="noopener" aria-label="Bảng xếp hạng" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V9h4v7zM7 16V4h4v12zM12 16v-5h4v5z" fill="#f7c948" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Bảng xếp hạng</span></a>
+ <button id="snd" title="Âm thanh (M)" aria-label="Âm thanh: bật"><svg class="ico" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"></svg><span class="sl">Âm: bật</span></button>
 </nav>
 
 <aside id="side">
@@ -117,7 +123,7 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
   <input type="text" id="name" maxlength="18" value="Hạc béo" autocomplete="off" aria-describedby="nameHint">
   <p class="namehint" id="nameHint" role="status" hidden></p>
   <section class="acct" id="acct" hidden>
-   <h3>Lưu điểm bằng email</h3>
+   <h3>Lưu điểm bằng email · <a href="leaderboard.html" target="_blank" rel="noopener">xem bảng xếp hạng</a></h3>
    <div id="acctOn" hidden><p>Đang lưu điểm cho <b id="acctName"></b><br><span class="sub" id="acctInfo"></span></p><button id="acctOut" type="button">Đăng xuất</button></div>
    <form id="acctForm" class="lbform" hidden>
     <div class="two"><input type="email" id="acctE" placeholder="Email" autocomplete="email" aria-label="Email" required><input type="password" id="acctP" placeholder="PIN 4–6 số" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" aria-label="Mã PIN 4 đến 6 số" required></div>
@@ -333,11 +339,12 @@ function pose(c,st,t,dt){const k=1-Math.exp(-dt*(st==='crash'?6:13)),q={by:1.2,b
   if(f!==c.face){c.face=f;c.setFace(f)}}
 
 /* ===== audio (synthesised) ===== */
-let ac=null,sound=store.get('hacbeo-snd',true);$('snd').textContent='Âm: '+(sound?'bật':'tắt');
+let ac=null,sound=store.get('hacbeo-snd',true);
+function sndUI(){const b=$('snd'),t=sound?'bật':'tắt';b.setAttribute('aria-label','Âm thanh: '+t);b.querySelector('.sl').textContent='Âm: '+t;b.querySelector('.ico').innerHTML=sound?'<path d="M2 7h3l4-3.5v11L5 11H2z" fill="currentColor"/><path d="M12 6a4 4 0 0 1 0 6M14.5 4a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>':'<path d="M2 7h3l4-3.5v11L5 11H2z" fill="currentColor"/><path d="M12 6.5l4.5 5M16.5 6.5l-4.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}sndUI();
 function A(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return sound?ac:null}
 function tone(f0,f1,d,type='triangle',v=.18,delay=0){const a=A();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const sfx={honk(){tone(760,480,.17,'sawtooth',.12);tone(700,440,.17,'sawtooth',.1,.2)},coin(){tone(990,1320,.09,'triangle',.12)},jump(){tone(300,620,.16,'sine',.16)},flap(){tone(420,880,.12,'triangle',.13);tone(520,1040,.12,'triangle',.1,.09)},slide(){tone(500,180,.2,'sine',.1)},crash(){tone(220,60,.4,'square',.18)},power(){[660,880,1100,1320].forEach((f,i)=>tone(f,f,.1,'triangle',.13,i*.07))}};
-$('snd').addEventListener('click',()=>{sound=!sound;store.set('hacbeo-snd',sound);$('snd').textContent='Âm: '+(sound?'bật':'tắt')});
+$('snd').addEventListener('click',()=>{sound=!sound;store.set('hacbeo-snd',sound);sndUI()});
 
 /* ===== studio scene ===== */
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
@@ -520,7 +527,7 @@ function lbAsk(t){const m=$('lbMsg');m.hidden=false;m.textContent=t;$('lbForm').
 $('lbForm').onsubmit=async e=>{e.preventDefault();const m=$('lbMsg'),nm=$('lbN').value.trim();m.textContent='Đang kiểm tra…';
   try{const r=await LB.login($('lbE').value,$('lbP').value,nm&&!isDefault(nm)?nm:null);lbMe=r;adoptName(r.name);$('lbP').value='';$('lbForm').hidden=true;lbPost(lbTok)}
   catch(err){m.textContent=lbErr(err)}};
-if(LB.enabled()){$('lbBtn').hidden=false;acctUI();if(LB.session())LB.me().then(r=>{lbMe=r;adoptName(r.name);acctUI()}).catch(()=>acctUI())}
+if(LB.enabled()){$('lbBtn').hidden=false;$('lbNav').hidden=false;acctUI();if(LB.session())LB.me().then(r=>{lbMe=r;adoptName(r.name);acctUI()}).catch(()=>acctUI())}
 $('lbBtn').onclick=()=>open('leaderboard.html','_blank','noopener');
 function crash(o){G.state='crash';G.why=o.userData.name;G.crashT=0;sfx.crash();const s=score();if(s>G.best){G.best=s;store.set('hacbeo-best',s)}}
 function stepRun(dt,t){
