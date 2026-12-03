@@ -16,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1b1d36);--card:light-dark(#ffffff,#25284a);--ink:light-dark(#1d1d2b,#f4f1e8);--mute:light-dark(#5b5a6c,#b9b6cc);--line:light-dark(#1d1d2b,#f4f1e8);--red:#e5413a;--navy:#3a3f8f;--yel:#f7c948}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -52,7 +53,7 @@ ul.feat li::before{content:"";width:12px;height:12px;margin-top:4px;background:v
 .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .sw{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--line),0 0 0 6px var(--yel)}
-input[type=text]{width:100%;font:700 16px "Be Vietnam Pro",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],input[type=password]{width:100%;font:700 16px "Be Vietnam Pro",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .small{font-size:13px;color:var(--mute)}
 .cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
@@ -72,7 +73,9 @@ body:not(.running) #hud{display:none}
 .ov .card{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);padding:20px 22px;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin:6px 0 4px;align-items:center}
 kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:1px 7px;white-space:nowrap;justify-self:start}
-.lbmsg{font-weight:800;margin:12px 0 0;color:var(--ink)}.lbnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+.lbmsg{font-weight:800;margin:12px 0 0;color:var(--ink)}.namehint{font-size:13px;font-weight:700;margin:6px 0 0;color:var(--mute)}.namehint.ok{color:light-dark(#1f7a45,#6fd39a)}.namehint.bad{color:var(--red)}
+.acct{margin-top:14px;padding:10px 12px 12px;border:2px dashed var(--line);border-radius:12px}.acct h3{margin-top:0}.acct p{margin:0 0 8px;font-size:14px}.acct .sub{color:var(--mute);font-size:13px;font-weight:700}
+.lbform{display:grid;gap:8px;margin-top:8px}.lbform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .big{font-size:44px;font-weight:900;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
 .stats{display:flex;gap:22px;margin:10px 0 4px;flex-wrap:wrap}
 .stats div{font-size:13px;color:var(--mute);font-weight:700}
@@ -111,7 +114,18 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
  <section class="pane" id="pCustom" hidden>
   <h2 class="ttl"><span class="r">TUỲ CHỈNH</span><br><span class="n">HẠC CỦA BẠN</span></h2>
   <h3><label for="name">Tên</label></h3>
-  <input type="text" id="name" maxlength="18" value="Hạc béo" autocomplete="off">
+  <input type="text" id="name" maxlength="18" value="Hạc béo" autocomplete="off" aria-describedby="nameHint">
+  <p class="namehint" id="nameHint" role="status" hidden></p>
+  <section class="acct" id="acct" hidden>
+   <h3>Lưu điểm bằng email</h3>
+   <div id="acctOn" hidden><p>Đang lưu điểm cho <b id="acctName"></b><br><span class="sub" id="acctInfo"></span></p><button id="acctOut" type="button">Đăng xuất</button></div>
+   <form id="acctForm" class="lbform" hidden>
+    <div class="two"><input type="email" id="acctE" placeholder="Email" autocomplete="email" aria-label="Email" required><input type="password" id="acctP" placeholder="PIN 4–6 số" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" aria-label="Mã PIN 4 đến 6 số" required></div>
+    <button class="pri" type="submit">Đăng nhập / tạo mới</button>
+    <p class="lbnote">Lần đầu: email + PIN + tên ở trên sẽ tạo tài khoản. Sang máy khác: nhập lại email + PIN để chơi tiếp. Email không hiện công khai.</p>
+   </form>
+   <p class="namehint" id="acctMsg" role="status" hidden></p>
+  </section>
   <h3>Màu khăn trùm</h3>
   <div class="row" id="hoods"></div>
   <h3>Độ béo: <span id="fatL">Béo</span></h3>
@@ -152,6 +166,11 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
  <div class="big" id="oScore">0</div>
  <div class="stats"><div>Phong bì<b id="oEnv">0</b></div><div>Quãng đường<b id="oDist">0 m</b></div><div>Kỷ lục<b id="oBest">0</b></div></div>
  <p class="lbmsg" id="lbMsg" role="status" hidden></p>
+ <form class="lbform" id="lbForm" hidden>
+  <div class="two"><input type="email" id="lbE" placeholder="Email" autocomplete="email" aria-label="Email" required><input type="password" id="lbP" placeholder="PIN 4–6 số" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" aria-label="Mã PIN 4 đến 6 số" required></div>
+  <input type="text" id="lbN" maxlength="18" placeholder="Tên hạc (chỉ cần lần đầu)" aria-label="Tên trên bảng xếp hạng" autocomplete="off">
+  <button class="pri" type="submit">Lưu điểm lượt này</button>
+ </form>
  <div class="cta"><button class="pri" id="again">Chạy lại</button><button id="back2">Đổi đồ</button><button id="lbBtn" hidden>Bảng xếp hạng</button></div>
 </div></div>
 <div class="ov" id="paused" hidden><div class="card"><h2 class="ttl"><span class="n">TẠM DỪNG</span></h2><div class="cta"><button class="pri" id="resume">Chạy tiếp</button><button id="quit">Thoát</button></div></div></div>
@@ -389,7 +408,7 @@ const G={state:'off',speed:0,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,
 const tabs={intro:$('tIntro'),custom:$('tCustom'),run:$('tRun')};
 function setMode(m){mode=m;Object.entries(tabs).forEach(([k,b])=>b.setAttribute('aria-selected',String(k===m)));$('pIntro').hidden=m!=='intro';$('pCustom').hidden=m!=='custom';$('side').hidden=m==='run';
   document.body.classList.toggle('studio',m!=='run');document.body.classList.toggle('running',m==='run');['ready','over','paused'].forEach(id=>$(id).hidden=true);
-  if(m==='run'){run.add(crane.root);enterRun()}else{G.state='off';clearObjs();studio.add(crane.root);crane.root.position.set(0,0,0);crane.root.scale.set(1,1,1);crane.root.rotation.set(0,yaw,0);if(m==='custom'){studioAnim='idle';pressSeg($('anims'),'a','idle')}}resize()}
+  if(m==='run'){run.add(crane.root);enterRun()}else{G.state='off';clearObjs();studio.add(crane.root);crane.root.position.set(0,0,0);crane.root.scale.set(1,1,1);crane.root.rotation.set(0,yaw,0);if(m==='custom'){studioAnim='idle';pressSeg($('anims'),'a','idle');checkName();acctUI()}}resize()}
 tabs.intro.onclick=()=>setMode('intro');tabs.custom.onclick=()=>setMode('custom');tabs.run.onclick=()=>setMode('run');
 $('toCustom').onclick=()=>setMode('custom');$('toRun').onclick=()=>setMode('run');
 function pressSeg(box,attr,val){box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
@@ -405,8 +424,8 @@ $('hoods').onclick=e=>{const b=e.target.closest('button');if(b)change(()=>{cfg.h
 $('fat').oninput=e=>change(()=>{cfg.fat=parseFloat(e.target.value)});
 $('exprs').onclick=e=>{const b=e.target.closest('button');if(!b)return;change(()=>{cfg.expr=b.dataset.e},false);crane.expr=cfg.expr};
 $('accs').onclick=e=>{const b=e.target.closest('button');if(b)change(()=>{cfg.acc[b.dataset.k]=!cfg.acc[b.dataset.k]})};
-$('name').oninput=e=>{cfg.name=e.target.value.slice(0,18);save();showName()};
-$('reset').onclick=()=>change(()=>{cfg=structuredClone(DEF)});
+$('name').oninput=e=>{cfg.name=e.target.value.slice(0,18);save();showName();checkName()};
+$('reset').onclick=()=>{change(()=>{cfg=structuredClone(DEF)});checkName()};
 $('rand').onclick=()=>{A();sfx.honk();change(()=>{cfg.hood=HOODS[Math.floor(Math.random()*4)][1];cfg.fat=Math.round((.85+Math.random()*.6)*20)/20;cfg.expr=['luoi','tinh','vui'][Math.floor(Math.random()*3)];for(const k in cfg.acc)cfg.acc[k]=Math.random()<.4})};
 syncUI();rebuild();
 cv.addEventListener('pointerdown',e=>{if(mode==='run'){sw={x:e.clientX,y:e.clientY};return}drag={x:e.clientX};cv.setPointerCapture(e.pointerId)});
@@ -417,7 +436,7 @@ cv.addEventListener('wheel',e=>{if(mode==='run')return;camDT=Math.min(11,Math.ma
 /* ===== runner logic ===== */
 function clearObjs(){G.objs.forEach(o=>o.removeFromParent());G.objs=[]}
 function enterRun(){clearObjs();Object.assign(G,{state:'ready',speed:0,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,canFlap:false,slideT:0,flyT:0,slowT:0,next:30});crane.root.position.set(0,0,0);crane.root.rotation.set(0,Math.PI,0);crane.expr=cfg.expr;
-  $('bestL').textContent=G.best?`Kỷ lục: ${G.best} điểm`:'';$('ready').hidden=false;$('count').textContent='';hud();$('pwr').style.display='none'}
+  $('bestL').textContent=G.best?`Kỷ lục: ${G.best} điểm`:'';$('ready').hidden=false;lbReady();$('count').textContent='';hud();$('pwr').style.display='none'}
 function startRun(){$('ready').hidden=true;$('over').hidden=true;clearObjs();Object.assign(G,{state:'count',count:3,speed:11,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,canFlap:false,slideT:0,flyT:0,slowT:0,next:24,crashT:0,time:0});crane.root.rotation.set(0,Math.PI,0);crane.expr=cfg.expr;crane.face='';A();sfx.honk();hud();cv.focus()}
 $('go').onclick=startRun;$('again').onclick=startRun;$('back1').onclick=()=>setMode('custom');$('back2').onclick=()=>setMode('custom');
 $('pauseB').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('quit').onclick=()=>setMode('custom');
@@ -455,13 +474,53 @@ function spawnRow(z){const lanes=[-1,0,1].sort(()=>Math.random()-.5),r=Math.rand
   else if(r<.78){place(mkDesk(),lanes[0],z);place(mkPaper(),lanes[1],z);place(mkBar(),lanes[2],z)}
   else{envLine(lanes[0],z,1.0,6);if(Math.random()<.5)place(mkPaper(),lanes[1],z-4)}
   if(Math.random()<.08&&G.flyT<=0&&G.slowT<=0){const free=[-1,0,1].find(l=>!G.objs.some(o=>o.userData.lane===l&&o.userData.type!=='env'&&Math.abs(o.position.z-(z-6))<3));if(free!==undefined)place(mkPow(Math.random()<.55?'fly':'slow'),free,z-6,1.2)}}
-// leaderboard: send the finished run, then tell the player where it ranks (only when lb.js is configured)
-let lbTok=0;function lbSend(){const m=$('lbMsg'),tok=++lbTok;if(!LB.enabled()){m.hidden=true;return}
-  const run={name:nameOf(),hood:cfg.hood,score:score(),env:G.env,dist:Math.floor(G.dist),dur:Math.max(1,Math.round(G.time))};
-  m.hidden=false;m.textContent='Đang gửi điểm lên bảng xếp hạng…';
-  LB.submit(run).then(()=>LB.rankOf(run.score)).then(r=>{if(tok===lbTok)m.textContent=`Lượt này đứng hạng #${r} trên bảng xếp hạng!`})
-    .catch(e=>{console.warn(e);if(tok===lbTok)m.textContent='Chưa gửi được điểm — kiểm tra mạng rồi chạy lại nhé.'})}
-if(LB.enabled()){$('lbNote').hidden=false;$('lbBtn').hidden=false}
+// leaderboard (lb.js): players sign in with email + PIN; finished runs are saved under that account
+const DEFAULT_NAME='Hạc béo',isDefault=n=>n.trim().toLowerCase()===DEFAULT_NAME.toLowerCase();
+const LBMSG={bad_email:'Email chưa đúng định dạng.',bad_pin_format:'PIN phải gồm 4–6 chữ số.',wrong_pin:'Sai PIN rồi.',locked:'Sai PIN quá 5 lần — thử lại sau 15 phút.',
+  need_name:'Email mới — đặt một tên riêng cho hạc để tạo tài khoản.',bad_name:'Tên dài 1–18 ký tự nhé.',name_taken:'Tên này đã có người dùng — chọn tên khác.',
+  too_fast:'Gửi nhanh quá — đợi vài giây rồi chạy lượt sau nhé.',network:'Chưa kết nối được — kiểm tra mạng rồi thử lại.',rejected:'Máy chủ không nhận lượt này.'};
+const lbErr=e=>{console.warn(e);return LBMSG[e.code]||LBMSG.network};
+let lbMe=null;  // {name, best, rank} of the signed-in player
+function adoptName(nm){if(nm&&cfg.name!==nm){cfg.name=nm;save();syncUI();showName()}}
+function acctUI(msg,cls){const on=LB.enabled();$('acct').hidden=!on;if(!on)return;const s=LB.session();
+  $('acctOn').hidden=!s;$('acctForm').hidden=!!s;
+  if(s){$('acctName').textContent=s.name;$('acctInfo').textContent=s.email+(lbMe&&lbMe.best!=null?` · kỷ lục ${lbMe.best} (hạng #${lbMe.rank})`:'')}
+  const m=$('acctMsg');m.hidden=!msg;if(msg){m.textContent=msg;m.className='namehint'+(cls?' '+cls:'')}}
+$('acctForm').onsubmit=async e=>{e.preventDefault();const nm=nameOf();acctUI('Đang kiểm tra…');
+  try{const r=await LB.login($('acctE').value,$('acctP').value,isDefault(nm)?null:nm);lbMe=r;adoptName(r.name);$('acctP').value='';
+    acctUI(r.created?`Đã tạo tài khoản cho “${r.name}”.`:`Chào mừng trở lại, ${r.name}!`,'ok');checkName()}
+  catch(err){acctUI(lbErr(err),'bad')}};
+$('acctOut').onclick=()=>{LB.signOut();lbMe=null;acctUI('Đã đăng xuất trên máy này.');checkName()};
+// signed in: editing the name field renames the player on the board (on blur / Enter)
+$('name').onchange=async()=>{const s=LB.session();if(!LB.enabled()||!s)return;const nm=nameOf();if(nm===s.name)return;
+  if(isDefault(nm)){adoptName(s.name);setHint('Tên trên bảng xếp hạng của bạn.','ok');return}
+  try{const r=await LB.rename(nm);lbMe=r;adoptName(r.name);setHint('Đã đổi tên trên bảng xếp hạng.','ok');acctUI()}
+  catch(err){setHint(lbErr(err),'bad');adoptName(s.name)}};
+// live hint under the name field
+let nameT=0,nameSeq=0;function setHint(t,c){const h=$('nameHint');h.hidden=false;h.textContent=t;h.className='namehint'+(c?' '+c:'')}
+function checkName(){if(!LB.enabled()){$('nameHint').hidden=true;return}const nm=nameOf(),s=LB.session(),seq=++nameSeq;clearTimeout(nameT);
+  if(s&&nm===s.name){setHint('Tên trên bảng xếp hạng của bạn.','ok');return}
+  if(isDefault(nm)){setHint(s?'Tên trên bảng xếp hạng của bạn vẫn là “'+s.name+'”.':'Đặt tên riêng rồi nhập email + PIN bên dưới để lưu điểm.','');return}
+  nameT=setTimeout(()=>LB.nameStatus(nm).then(st=>{if(seq!==nameSeq)return;
+    if(st==='taken')setHint(s?'Tên này đã có người dùng.':'Tên này đã có người dùng — nếu là bạn, đăng nhập bằng email cũ.','bad');
+    else if(st==='mine')setHint('Tên trên bảng xếp hạng của bạn.','ok');
+    else setHint(s?'Tên còn trống — rời ô này để đổi tên trên bảng xếp hạng.':'Tên còn trống.','ok')}).catch(()=>{if(seq===nameSeq)$('nameHint').hidden=true}),350)}
+// ready screen note
+function lbReady(){const n=$('lbNote'),s=LB.session();n.hidden=!LB.enabled();if(!n.hidden)n.textContent=s?`Điểm sẽ được lưu cho “${s.name}” trên bảng xếp hạng công khai.`:'Chưa đăng nhập — cuối lượt nhập email + PIN để lưu điểm lên bảng xếp hạng công khai.'}
+// game over: save the run (asking for email + PIN first if needed)
+let lbTok=0,lbRun=null;function lbSend(){const m=$('lbMsg'),tok=++lbTok;$('lbForm').hidden=true;if(!LB.enabled()){m.hidden=true;return}
+  lbRun={hood:cfg.hood,score:score(),env:G.env,dist:Math.floor(G.dist),dur:Math.max(1,Math.round(G.time))};
+  if(!LB.session()){lbAsk('Nhập email + PIN để lưu điểm lượt này (lần đầu thì đặt thêm tên):');return}
+  lbPost(tok)}
+function lbPost(tok){const m=$('lbMsg'),prev=lbMe?lbMe.best:null;m.hidden=false;m.textContent='Đang lưu điểm…';
+  LB.submit(lbRun).then(r=>{if(tok!==lbTok)return;const best=r.best===lbRun.score&&(prev==null||lbRun.score>prev);lbMe=r;
+      m.textContent=`Lượt này đứng hạng #${r.run_rank}`+(best?' — kỷ lục mới của bạn!':` · kỷ lục của bạn: ${r.best} (hạng #${r.rank})`)})
+    .catch(e=>{if(tok!==lbTok)return;if(e.code==='no_session'||e.code==='bad_session')lbAsk('Phiên đăng nhập đã hết — nhập lại email + PIN để lưu điểm:');else m.textContent=lbErr(e)})}
+function lbAsk(t){const m=$('lbMsg');m.hidden=false;m.textContent=t;$('lbForm').hidden=false;const nm=nameOf();$('lbN').value=isDefault(nm)?'':nm;$('lbE').focus()}
+$('lbForm').onsubmit=async e=>{e.preventDefault();const m=$('lbMsg'),nm=$('lbN').value.trim();m.textContent='Đang kiểm tra…';
+  try{const r=await LB.login($('lbE').value,$('lbP').value,nm&&!isDefault(nm)?nm:null);lbMe=r;adoptName(r.name);$('lbP').value='';$('lbForm').hidden=true;lbPost(lbTok)}
+  catch(err){m.textContent=lbErr(err)}};
+if(LB.enabled()){$('lbBtn').hidden=false;acctUI();if(LB.session())LB.me().then(r=>{lbMe=r;adoptName(r.name);acctUI()}).catch(()=>acctUI())}
 $('lbBtn').onclick=()=>open('leaderboard.html','_blank','noopener');
 function crash(o){G.state='crash';G.why=o.userData.name;G.crashT=0;sfx.crash();const s=score();if(s>G.best){G.best=s;store.set('hacbeo-best',s)}}
 function stepRun(dt,t){

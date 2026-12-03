@@ -1,39 +1,71 @@
-// Leaderboard client (Supabase REST). Shared by the game (index.html) and the dashboard (leaderboard.html).
-// The anon key is meant to be public: what it may do is decided by the row-level security in supabase/schema.sql
-// (insert runs, read the best-per-player view — nothing else).
+// Leaderboard client (Supabase REST + RPC). Shared by the game (index.html) and the dashboard (leaderboard.html).
+// The anon key is meant to be public: everything it can do is defined in supabase/schema.sql
+// (sign in with email + PIN, submit runs, rename, read the leaderboard view — nothing else).
 export const LB_URL = '';   // e.g. https://abcdefgh.supabase.co
 export const LB_KEY = '';   // the project's "anon public" / publishable key
 
 export const enabled = () => !!(LB_URL && LB_KEY);
 const headers = (extra = {}) => ({ apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY, ...extra });
 
-let memId = null;
-export function clientId() {
-  try {
-    let id = localStorage.getItem('hacbeo-cid');
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem('hacbeo-cid', id); }
-    return id;
-  } catch { return memId ||= crypto.randomUUID(); }
+// Session = {token, email, name}; the PIN is never stored.
+const SKEY = 'hacbeo-lb';
+let mem = null;
+export function session() {
+  try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch { return mem; }
+}
+function setSession(s) {
+  mem = s;
+  try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch {}
+}
+export const signOut = () => setSession(null);
+
+class LbError extends Error { constructor(code, detail) { super(code + (detail ? ': ' + detail : '')); this.code = code; } }
+
+// POST /rpc/<fn>; server errors come back as {message: '<code>'} → LbError(code)
+async function rpc(fn, args) {
+  const r = await fetch(`${LB_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST', headers: headers({ 'Content-Type': 'application/json' }), body: JSON.stringify(args),
+  });
+  const t = await r.text();
+  let j = null; try { j = JSON.parse(t); } catch {}
+  if (!r.ok) {
+    const m = (j && j.message) || '';
+    throw new LbError(/^[a-z_]+$/.test(m) ? m : (r.status >= 500 || !r.status ? 'network' : 'rejected'), t);
+  }
+  if (j && typeof j === 'object' && j.error) throw new LbError(j.error);
+  return j;
+}
+// a stale/unknown token signs the player out locally
+async function withToken(fn, args) {
+  const s = session();
+  if (!s) throw new LbError('no_session');
+  try { return await rpc(fn, { p_token: s.token, ...args }); }
+  catch (e) { if (e.code === 'bad_session') signOut(); throw e; }
 }
 
-// run = {name, hood, score, env, dist, dur}
-export async function submit(run) {
-  const r = await fetch(`${LB_URL}/rest/v1/scores`, {
-    method: 'POST',
-    headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
-    body: JSON.stringify({ client_id: clientId(), ...run }),
-  });
-  if (!r.ok) throw new Error(`submit ${r.status}: ${await r.text()}`);
+// Sign in, or create the player on first use (name needed then). Resolves {name, best, rank, created}.
+// Error codes: bad_email, bad_pin_format, wrong_pin, locked, need_name, bad_name, name_taken, network.
+export async function login(email, pin, name) {
+  const r = await rpc('lb_login', { p_email: email, p_pin: pin, p_name: name || null });
+  setSession({ token: r.token, email: email.trim().toLowerCase(), name: r.name });
+  return r;
 }
-
-// 1 + number of players whose best is higher than this score
-export async function rankOf(score) {
-  const r = await fetch(`${LB_URL}/rest/v1/leaderboard?select=score&score=gt.${Math.floor(score)}`, {
-    method: 'HEAD', headers: headers({ Prefer: 'count=exact' }),
-  });
-  if (!r.ok) throw new Error(`rank ${r.status}`);
-  return (parseInt((r.headers.get('content-range') || '').split('/')[1], 10) || 0) + 1;
+export async function me() {
+  const r = await withToken('lb_me', {});
+  setSession({ ...session(), name: r.name });
+  return r;
 }
+export async function rename(name) {
+  const r = await withToken('lb_rename', { p_name: name });
+  setSession({ ...session(), name: r.name });
+  return r;
+}
+// 'free' | 'mine' | 'taken'
+export const nameStatus = name => rpc('lb_name_status', { p_name: name, p_token: session()?.token || null });
+// run = {hood, score, env, dist, dur} → {rank, best, name}. Error codes: no_session, bad_session, too_fast, rejected.
+export const submit = run => withToken('lb_submit', {
+  p_hood: run.hood, p_score: run.score, p_env: run.env, p_dist: run.dist, p_dur: run.dur,
+});
 
 export async function top(n = 20) {
   const r = await fetch(`${LB_URL}/rest/v1/leaderboard?select=name,hood,score,env,dist,created_at&order=score.desc,created_at.asc&limit=${n}`,
