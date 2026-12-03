@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng xếp hạng — Hạc béo chạy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Same poster language as the game: white sheet, red/navy label boxes, yellow bar, ink outlines. */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1b1d36);--card:light-dark(#ffffff,#25284a);--ink:light-dark(#1d1d2b,#f4f1e8);--mute:light-dark(#5b5a6c,#b9b6cc);--line:light-dark(#1d1d2b,#f4f1e8);--red:#e5413a;--navy:#3a3f8f;--yel:#f7c948;--flash:light-dark(#fff1b8,#4a4320)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.deco{position:fixed;pointer-events:none;z-index:0}
+#d1{left:0;top:0;border-top:min(22vh,180px) solid var(--red);border-right:min(14vh,110px) solid transparent}
+#d2{right:0;bottom:0;border-bottom:min(26vh,200px) solid var(--navy);border-left:min(16vh,120px) solid transparent}
+#d3{left:8%;bottom:0;width:30%;height:16px;background:var(--yel);transform:skewX(-30deg)}
+main{position:relative;z-index:1;width:min(860px,100%);margin:0 auto;padding:clamp(16px,4vw,40px) 16px 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-weight:900;font-size:clamp(30px,6vw,56px);line-height:1.05;letter-spacing:.01em}
+h1 span{display:inline-block;color:#fff;padding:2px 12px;margin:2px 0}
+h1 .r{background:var(--red)}h1 .n{background:var(--navy)}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:14px;border:2px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card)}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+.live.off i{background:var(--mute);animation:none}
+@keyframes pulse{50%{opacity:.25}}
+.count{font-weight:700;color:var(--mute);font-size:14px}
+a.play{font:800 15px "Be Vietnam Pro",sans-serif;color:#fff;background:var(--red);border:2px solid var(--line);border-radius:12px;padding:10px 16px;text-decoration:none;box-shadow:3px 3px 0 var(--line);display:inline-block}
+a.play:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.board{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);overflow:hidden}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:12px 18px;border-top:2px solid color-mix(in srgb,var(--line) 12%,transparent);transition:background .6s}
+li:first-child{border-top:0}
+li.new{animation:flash 2.4s ease-out}
+@keyframes flash{0%,30%{background:var(--flash)}100%{background:transparent}}
+.rk{font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;text-align:center}
+li.p1 .rk,li.p2 .rk,li.p3 .rk{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--line);border-radius:12px;color:#1d1d2b}
+li.p1 .rk{background:var(--yel)}li.p2 .rk{background:#dcdde6}li.p3 .rk{background:#f0b48a}
+li.p1{padding-top:18px;padding-bottom:18px}li.p1 .nm{font-size:24px}li.p1 .sc{font-size:34px}
+.who{display:flex;align-items:center;gap:10px}
+.hood{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:50% 50% 50% 6px}
+.nm{font-weight:900;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
+.sc{font-weight:900;font-size:26px;color:var(--red);font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
+.sc small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);font-weight:700}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+footer{margin-top:14px;font-size:13px;color:var(--mute);font-weight:700}
+@media (max-width:520px){li{grid-template-columns:40px 1fr auto;padding:10px 12px;gap:8px}.nm{font-size:17px}.sc{font-size:22px}li.p1 .sc{font-size:28px}li.p1 .nm{font-size:20px}.meta{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.live i,li.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="deco" id="d1"></div><div class="deco" id="d2"></div><div class="deco" id="d3"></div>
+<main>
+ <header>
+  <h1><span class="r">BẢNG XẾP HẠNG</span><br><span class="n">HẠC BÉO CHẠY</span></h1>
+  <div class="meta">
+   <span class="live off" id="live"><i></i><span id="liveT">Đang kết nối…</span></span>
+   <span class="count" id="count"></span>
+   <a class="play" href="./">Chơi ngay</a>
+  </div>
+ </header>
+ <div class="board"><ol id="list" aria-live="polite"></ol><div class="empty" id="empty"><b>Đang tải…</b></div></div>
+ <footer>Mỗi người chơi chỉ giữ lượt điểm cao nhất. Bảng tự cập nhật mỗi 3 giây.</footer>
+</main>
+<script type="module">
+import * as LB from './lb.js';
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('vi-VN');
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return 'vừa xong';
+  if (s < 3600) return `${Math.floor(s / 60)} phút trước`;
+  if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`;
+  return `${Math.floor(s / 86400)} ngày trước`;
+}
+function empty(title, text) { $('empty').hidden = false; $('empty').innerHTML = ''; const b = document.createElement('b'); b.textContent = title; $('empty').append(b, text || ''); }
+function setLive(ok, text) { $('live').classList.toggle('off', !ok); $('liveT').textContent = text; }
+
+let seen = null;  // "name|score|created_at" keys from the previous refresh
+function render(rows) {
+  const list = $('list'), keys = new Set();
+  list.replaceChildren();
+  rows.forEach((r, i) => {
+    const key = `${r.name}|${r.score}|${r.created_at}`; keys.add(key);
+    const li = document.createElement('li');
+    if (i < 3) li.classList.add('p' + (i + 1));
+    if (seen && !seen.has(key)) li.classList.add('new');
+    const rk = document.createElement('div'); rk.className = 'rk'; rk.textContent = i + 1;
+    const who = document.createElement('div'); who.className = 'who';
+    const hood = document.createElement('span'); hood.className = 'hood'; hood.style.background = /^#[0-9a-f]{6}$/i.test(r.hood) ? r.hood : '#3a3f8f';
+    const txt = document.createElement('div');
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.name;
+    const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = `${fmt(r.env)} phong bì · ${fmt(r.dist)} m · ${ago(r.created_at)}`;
+    txt.append(nm, sub); who.append(hood, txt);
+    const sc = document.createElement('div'); sc.className = 'sc'; sc.textContent = fmt(r.score);
+    const sm = document.createElement('small'); sm.textContent = 'điểm'; sc.append(sm);
+    li.append(rk, who, sc); list.append(li);
+  });
+  seen = keys;
+  if (rows.length) $('empty').hidden = true; else empty('Chưa có ai chạy cả.', 'Bấm “Chơi ngay” để ghi tên đầu tiên lên bảng!');
+}
+
+async function refresh() {
+  try {
+    const { rows, players } = await LB.top(20);
+    render(rows);
+    $('count').textContent = players != null ? `${fmt(players)} người chơi` : '';
+    setLive(true, 'LIVE');
+  } catch (e) {
+    console.warn(e);
+    setLive(false, 'Mất kết nối, đang thử lại…');
+    if (!seen) empty('Chưa tải được bảng xếp hạng.', 'Đang thử lại…');
+  }
+}
+
+if (!LB.enabled()) {
+  setLive(false, 'Chưa cấu hình');
+  empty('Bảng xếp hạng chưa được bật.', 'Điền LB_URL và LB_KEY của Supabase trong lb.js.');
+} else {
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+</script>
+</body>
+</html>
