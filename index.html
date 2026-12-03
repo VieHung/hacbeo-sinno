@@ -116,6 +116,7 @@ kbd{font:800 13px "Be Vietnam Pro",sans-serif;border:2px solid var(--line);borde
    <li style="--c:var(--yel)">Mỏ vàng khoằm, hàm dưới cam; trên đỉnh đầu có sợi tóc vểnh.</li>
    <li>Cánh trắng in hạc giấy đỏ–vàng–navy giống logo CLB, đầu cánh là năm lông navy.</li>
    <li style="--c:var(--yel)">Chân vàng dài gập kiểu chim, vòng sọc navy–trắng–đỏ, ba ngón có móng.</li>
+   <li>Sau mông có dấu X huyền thoại.</li>
   </ul>
   <div class="cta"><button class="pri" id="toCustom">Tuỳ chỉnh hạc</button></div>
  </section>
@@ -249,6 +250,7 @@ const crestTex=ctex(256,256,(g)=>{g.lineJoin='round';const P=(pts,col)=>{g.begin
   P([[118.4,53.5],[101.2,21.6],[101.2,84.6],[118.4,115.8]],'#3b4a6e');P([[99.6,21.6],[76.0,65.6],[99.6,65.6]],'#f2cf4a');P([[101.0,87.7],[84.4,118.8],[101.0,150.0],[117.6,118.8]],'#e5413a');P([[83.2,122.6],[83.2,185.0],[99.2,153.8]],'#f2cf4a');P([[107.6,144.7],[84.0,189.5],[107.6,234.4]],'#3b4a6e');P([[109.6,144.7],[109.6,234.4],[156.8,234.4]],'#f2cf4a');P([[179.6,143.2],[112.8,143.2],[146.0,206.2]],'#e5413a');});
 
 /* ===== the crane ===== */
+const BUMY=-.04;  // height (body space) of the X on the bum
 function buildCrane(o){
   const M={w:toon(C.white),n:toon(o.hood),ns:toon(o.hood,{side:THREE.DoubleSide}),y:toon(C.yel),b:toon(C.beak),o:toon(C.orange),r:toon(C.red),c:toon(C.claw)};
   const fat=o.fat,root=new THREE.Group(),bodyP=new THREE.Group();bodyP.position.y=1.2;root.add(bodyP);
@@ -258,6 +260,11 @@ function buildCrane(o){
     if(z<0){const k=z*z;Y+=k*.2*(1+y*.35);X*=1-.32*k;Z*=1+.1*k}
     if(z>0)Y-=z*.05*(1-y);if(y<0)X*=1+.1*(-y)*(fat-.6);bp.setXYZ(i,X,Y,Z)}
   bg.computeVertexNormals();smooth(bg);part(bg,M.w,bodyP,.017);
+  // the cartoon "X" on the bum: cast a ray at the rear of the actual (fat-scaled) body and stamp two ink strokes there
+  {const hit=new THREE.Raycaster(V3(0,BUMY,-3),V3(0,0,1)).intersectObject(new THREE.Mesh(bg))[0];
+   if(hit){const n=hit.face.normal.clone().normalize(),x=new THREE.Group();x.position.copy(hit.point).addScaledVector(n,.006);
+     x.quaternion.setFromUnitVectors(V3(0,0,1),n);bodyP.add(x);const im=toon(C.ink);
+     [.78,-.78].forEach(r=>{const g=new THREE.CapsuleGeometry(.021,.15,4,10);g.scale(1,1,.45);const m=new THREE.Mesh(g,im);m.rotation.z=r;x.add(m)})}}
   // tail feathers
   const tail=new THREE.Group();tail.position.set(0,.2,-.62);bodyP.add(tail);
   [[-.2,.42,.09],[-.1,.5,.1],[0,.56,.11],[.1,.5,.1],[.2,.42,.09]].forEach(([x,L,w])=>part(tube([V3(0,0,.12),V3(x*.5,L*.35,-L*.45),V3(x,L*.62,-L*.8)],{n:16,m:12,r:leaf(w),au:.3,ref:V3(0,1,0)}),M.w,tail,.011));
