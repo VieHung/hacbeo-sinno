@@ -19,11 +19,17 @@ s, r = rpc('lb_login', {'p_email': 'hacbeo-test@example.com', 'p_pin': '2468', '
 print('1 login/create      ', s, hide(r)); tok = r['token']
 print('2 wrong PIN         ', *rpc('lb_login', {'p_email': 'hacbeo-test@example.com', 'p_pin': '0000'}))
 print('3 name taken        ', *rpc('lb_login', {'p_email': 'hacbeo-test2@example.com', 'p_pin': '1357', 'p_name': 'hạc THỬ   nghiệm'}))
-print('4 submit            ', *rpc('lb_submit', {'p_token': tok, 'p_hood': '#3a3f8f', 'p_score': 260, 'p_env': 6, 'p_dist': 200, 'p_dur': 20}))
-print('5 too fast          ', *rpc('lb_submit', {'p_token': tok, 'p_hood': '#3a3f8f', 'p_score': 260, 'p_env': 6, 'p_dist': 200, 'p_dur': 20}))
-print('6 cheat (rejected)  ', *rpc('lb_submit', {'p_token': tok, 'p_hood': '#3a3f8f', 'p_score': 99999, 'p_env': 0, 'p_dist': 200, 'p_dur': 20}))
-print('7 me                ', *rpc('lb_me', {'p_token': tok}))
-print('8 leaderboard       ', *call('GET', '/rest/v1/leaderboard?select=name,score,env,dist&order=score.desc'))
-for t in ['lb_players', 'lb_runs', 'lb_sessions']:
-    print('9 raw table blocked ', t, *call('GET', f'/rest/v1/{t}?select=*'))
-print('10 helper blocked   ', *rpc('lb_rank', {'p_score': 1}))
+import time
+s, run = rpc('lb_start', {}); print('4 start run         ', s, 'run id' if s == 200 else run)
+sub = lambda **k: rpc('lb_submit', {'p_token': tok, 'p_run': run, 'p_hood': '#3a3f8f', **k})
+print('5 cheat: 2 h claimed', *sub(p_score=1109120, p_env=100830, p_dist=100820, p_dur=7200))
+print('6 cheat: too far    ', *sub(p_score=2000, p_env=0, p_dist=2000, p_dur=2))
+time.sleep(12)   # a real 12 s run: at most ~74 m
+print('7 submit (10 s run) ', *sub(p_score=110, p_env=6, p_dist=50, p_dur=10))
+print('8 same run again    ', *sub(p_score=110, p_env=6, p_dist=50, p_dur=10))
+print('9 old API gone      ', *rpc('lb_submit', {'p_token': tok, 'p_hood': '#3a3f8f', 'p_score': 260, 'p_env': 6, 'p_dist': 200, 'p_dur': 20}))
+print('10 me               ', *rpc('lb_me', {'p_token': tok}))
+print('11 leaderboard      ', *call('GET', '/rest/v1/leaderboard?select=name,score,env,dist&order=score.desc'))
+for t in ['lb_players', 'lb_runs', 'lb_sessions', 'lb_starts']:
+    print('12 raw table blocked', t, *call('GET', f'/rest/v1/{t}?select=*'))
+print('13 helper blocked   ', *rpc('lb_rank', {'p_score': 1}))

@@ -19,7 +19,7 @@ function setSession(s) {
 }
 export const signOut = () => setSession(null);
 
-class LbError extends Error { constructor(code, detail) { super(code + (detail ? ': ' + detail : '')); this.code = code; } }
+class LbError extends Error { constructor(code, detail, status) { super(code + (detail ? ': ' + detail : '')); this.code = code; this.status = status; } }
 
 // POST /rpc/<fn>; server errors come back as {message: '<code>'} → LbError(code)
 async function rpc(fn, args) {
@@ -30,7 +30,7 @@ async function rpc(fn, args) {
   let j = null; try { j = JSON.parse(t); } catch {}
   if (!r.ok) {
     const m = (j && j.message) || '';
-    throw new LbError(/^[a-z_]+$/.test(m) ? m : (r.status >= 500 || !r.status ? 'network' : 'rejected'), t);
+    throw new LbError(/^[a-z_]+$/.test(m) ? m : (r.status >= 500 || !r.status ? 'network' : 'rejected'), t, r.status);
   }
   if (j && typeof j === 'object' && j.error) throw new LbError(j.error);
   return j;
@@ -62,9 +62,15 @@ export async function rename(name) {
 }
 // 'free' | 'mine' | 'taken'
 export const nameStatus = name => rpc('lb_name_status', { p_name: name, p_token: session()?.token || null });
-// run = {hood, score, env, dist, dur} → {rank, best, name}. Error codes: no_session, bad_session, too_fast, rejected.
+// A run begins: the server starts its clock and returns the run id that submit() must carry. No sign-in needed.
+// Until supabase/schema.sql's anti-cheat part is applied the server has no lb_start (404): runs then go through the
+// old submit. Applying it drops that old submit, so this path closes by itself. Safe to delete once applied.
+export const start = () => rpc('lb_start', {}).catch(e => { if (e.status === 404) return LEGACY; throw e; });
+const LEGACY = 'legacy';
+// run = {run (id from start), hood, score, env, dist, dur} → {run_rank, rank, best, name}.
+// Error codes: no_session, bad_session, bad_run, run_expired, too_fast, implausible, rejected.
 export const submit = run => withToken('lb_submit', {
-  p_hood: run.hood, p_score: run.score, p_env: run.env, p_dist: run.dist, p_dur: run.dur,
+  ...(run.run === LEGACY ? {} : { p_run: run.run }), p_hood: run.hood, p_score: run.score, p_env: run.env, p_dist: run.dist, p_dur: run.dur,
 });
 
 export async function top(n = 20) {

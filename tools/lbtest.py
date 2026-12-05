@@ -8,7 +8,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.shots') +
 MOCK = 'https://mock-sb.test'
 now = lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
 key = lambda n: ' '.join(n.split()).lower()
-players, sessions, runs = {}, {}, []           # email → {id,pin,name}, token → id, [{pid,hood,score,env,dist,created_at}]
+players, sessions, runs, starts = {}, {}, [], set()           # email → {id,pin,name}, token → id, [{pid,hood,score,env,dist,created_at}]
 def add_player(email, pin, name):
     pid = str(uuid.uuid4()); players[email] = dict(id=pid, pin=pin, name=name); return pid
 for e, n, h, sc, env, dist in [('a@x.com', 'Hạc Navy', '#3a3f8f', 1840, 96, 880), ('b@x.com', 'Cò Deadline', '#d8392f', 1210, 51, 700),
@@ -26,6 +26,8 @@ def profile(p):
     b = max((r['score'] for r in runs if r['pid'] == p['id']), default=None)
     return dict(name=p['name'], best=b, rank=None if b is None else rank(b))
 class E(Exception): pass
+class NotFound(Exception): pass
+LEGACY = os.environ.get('LEGACY') == '1'   # LEGACY=1: server without lb_start (schema before anti-cheat)
 def rpc(fn, a):
     if fn == 'lb_login':
         e = a['p_email'].strip().lower()
@@ -45,6 +47,9 @@ def rpc(fn, a):
     if fn == 'lb_name_status':
         o = next((q['id'] for q in players.values() if key(q['name']) == key(a['p_name'])), None)
         return 'free' if o is None else 'mine' if o == sessions.get(a.get('p_token')) else 'taken'
+    if fn == 'lb_start':
+        if LEGACY: raise NotFound()
+        r = str(uuid.uuid4()); starts.add(r); return r
     pid = sessions.get(a.get('p_token'))
     if not pid: raise E('bad_session')
     p = by_id(pid)
@@ -54,6 +59,9 @@ def rpc(fn, a):
         if any(key(q['name']) == key(nm) and q['id'] != pid for q in players.values()): raise E('name_taken')
         p['name'] = nm; return profile(p)
     if fn == 'lb_submit':
+        if LEGACY: assert 'p_run' not in a
+        elif a.get('p_run') not in starts: raise E('bad_run')
+        starts.discard(a.get('p_run'))
         assert a['p_score'] == a['p_dist'] + a['p_env'] * 10
         runs.append(dict(pid=pid, hood=a['p_hood'], score=a['p_score'], env=a['p_env'], dist=a['p_dist'], created_at=now()))
         return {'run_rank': rank(a['p_score']), **profile(p)}
@@ -68,6 +76,7 @@ async def handle(route):
     if u.path.startswith('/rest/v1/rpc/'):
         fn = u.path.rsplit('/', 1)[1]; a = json.loads(req.post_data or '{}'); calls.append(fn)
         try: return await route.fulfill(status=200, headers={**CORS, 'content-type': 'application/json'}, body=json.dumps(rpc(fn, a)))
+        except NotFound: return await route.fulfill(status=404, headers={**CORS, 'content-type': 'application/json'}, body=json.dumps({'code': 'PGRST202', 'message': 'Could not find the function public.lb_start without parameters in the schema cache'}))
         except E as e: return await route.fulfill(status=400, headers={**CORS, 'content-type': 'application/json'}, body=json.dumps({'code': 'P0001', 'message': str(e)}))
     if u.path == '/rest/v1/leaderboard':
         b = board(); lim = int(q.get('limit', ['1000'])[0])

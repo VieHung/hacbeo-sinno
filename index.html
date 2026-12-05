@@ -455,7 +455,7 @@ cv.addEventListener('wheel',e=>{if(mode==='run')return;camDT=Math.min(11,Math.ma
 function clearObjs(){G.objs.forEach(o=>o.removeFromParent());G.objs=[]}
 function enterRun(){clearObjs();Object.assign(G,{state:'ready',speed:0,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,canFlap:false,slideT:0,flyT:0,slowT:0,next:30});crane.root.position.set(0,0,0);crane.root.rotation.set(0,Math.PI,0);crane.expr=cfg.expr;
   $('bestL').textContent=G.best?`Kỷ lục: ${G.best} điểm`:'';$('ready').hidden=false;lbReady();$('count').textContent='';hud();$('pwr').style.display='none'}
-function startRun(){$('ready').hidden=true;$('over').hidden=true;clearObjs();Object.assign(G,{state:'count',count:3,speed:11,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,canFlap:false,slideT:0,flyT:0,slowT:0,next:24,crashT:0,time:0});crane.root.rotation.set(0,Math.PI,0);crane.expr=cfg.expr;crane.face='';A();sfx.honk();hud();cv.focus()}
+function startRun(){$('ready').hidden=true;$('over').hidden=true;clearObjs();Object.assign(G,{state:'count',count:3,speed:11,dist:0,env:0,lane:0,x:0,y:0,vy:0,jb:0,sq:0,glide:0,canFlap:false,slideT:0,flyT:0,slowT:0,next:24,crashT:0,time:0});crane.root.rotation.set(0,Math.PI,0);crane.expr=cfg.expr;crane.face='';A();sfx.honk();hud();lbBegin();cv.focus()}
 $('go').onclick=startRun;$('again').onclick=startRun;$('back1').onclick=()=>setMode('custom');$('back2').onclick=()=>setMode('custom');
 $('pauseB').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('quit').onclick=()=>setMode('custom');
 function pause(p){if(p&&G.state==='run'){G.state='pause';$('paused').hidden=false}else if(!p&&G.state==='pause'){G.state='run';$('paused').hidden=true;cv.focus()}}
@@ -496,7 +496,9 @@ function spawnRow(z){const lanes=[-1,0,1].sort(()=>Math.random()-.5),r=Math.rand
 const DEFAULT_NAME='Hạc béo',isDefault=n=>n.trim().toLowerCase()===DEFAULT_NAME.toLowerCase();
 const LBMSG={bad_email:'Email chưa đúng định dạng.',bad_pin_format:'PIN phải gồm 4–6 chữ số.',wrong_pin:'Sai PIN rồi.',locked:'Sai PIN quá 5 lần — thử lại sau 15 phút.',
   need_name:'Email mới — đặt một tên riêng cho hạc để tạo tài khoản.',bad_name:'Tên dài 1–18 ký tự nhé.',name_taken:'Tên này đã có người dùng — chọn tên khác.',
-  too_fast:'Gửi nhanh quá — đợi vài giây rồi chạy lượt sau nhé.',network:'Chưa kết nối được — kiểm tra mạng rồi thử lại.',rejected:'Máy chủ không nhận lượt này.'};
+  too_fast:'Gửi nhanh quá — đợi vài giây rồi chạy lượt sau nhé.',bad_run:'Lượt này đã được lưu rồi, hoặc máy chủ không nhận ra lượt chơi.',
+  no_run:'Lúc bắt đầu lượt chưa kết nối được máy chủ, nên lượt này không lưu được.',run_expired:'Lượt chơi quá 2 giờ nên không lưu được.',
+  implausible:'Máy chủ không nhận lượt này: điểm không khớp với thời gian chạy.',network:'Chưa kết nối được — kiểm tra mạng rồi thử lại.',rejected:'Máy chủ không nhận lượt này.'};
 const lbErr=e=>{console.warn(e);return LBMSG[e.code]||LBMSG.network};
 let lbMe=null;  // {name, best, rank} of the signed-in player
 function adoptName(nm){if(nm&&cfg.name!==nm){cfg.name=nm;save();syncUI();showName()}}
@@ -526,12 +528,14 @@ function checkName(){if(!LB.enabled()){$('nameHint').hidden=true;return}const nm
 // ready screen note
 function lbReady(){const n=$('lbNote'),s=LB.session();n.hidden=!LB.enabled();if(!n.hidden)n.textContent=s?`Điểm sẽ được lưu cho “${s.name}” trên bảng xếp hạng công khai.`:'Chưa đăng nhập — cuối lượt nhập email + PIN để lưu điểm lên bảng xếp hạng công khai.'}
 // game over: save the run (asking for email + PIN first if needed)
+// the server clocks each run: lbBegin() when the countdown starts; the run id travels with the score
+let lbStartP=null;function lbBegin(){lbStartP=LB.enabled()?LB.start().catch(e=>{console.warn(e);return null}):null}
 let lbTok=0,lbRun=null;function lbSend(){const m=$('lbMsg'),tok=++lbTok;$('lbForm').hidden=true;if(!LB.enabled()){m.hidden=true;return}
-  lbRun={hood:cfg.hood,score:score(),env:G.env,dist:Math.floor(G.dist),dur:Math.max(1,Math.round(G.time))};
+  lbRun={runP:lbStartP,hood:cfg.hood,score:score(),env:G.env,dist:Math.floor(G.dist),dur:Math.max(1,Math.round(G.time))};
   if(!LB.session()){lbAsk('Nhập email + PIN để lưu điểm lượt này (lần đầu thì đặt thêm tên):');return}
   lbPost(tok)}
 function lbPost(tok){const m=$('lbMsg'),prev=lbMe?lbMe.best:null;m.hidden=false;m.textContent='Đang lưu điểm…';
-  LB.submit(lbRun).then(r=>{if(tok!==lbTok)return;const best=r.best===lbRun.score&&(prev==null||lbRun.score>prev);lbMe=r;
+  Promise.resolve(lbRun.runP).then(id=>id?LB.submit({...lbRun,run:id}):Promise.reject(Object.assign(new Error('no run id'),{code:'no_run'}))).then(r=>{if(tok!==lbTok)return;const best=r.best===lbRun.score&&(prev==null||lbRun.score>prev);lbMe=r;
       m.textContent=`Lượt này đứng hạng #${r.run_rank}`+(best?' — kỷ lục mới của bạn!':` · kỷ lục của bạn: ${r.best} (hạng #${r.rank})`)})
     .catch(e=>{if(tok!==lbTok)return;if(e.code==='no_session'||e.code==='bad_session')lbAsk('Phiên đăng nhập đã hết — nhập lại email + PIN để lưu điểm:');else m.textContent=lbErr(e)})}
 function lbAsk(t){const m=$('lbMsg');m.hidden=false;m.textContent=t;$('lbForm').hidden=false;const nm=nameOf();$('lbN').value=isDefault(nm)?'':nm;$('lbE').focus()}
