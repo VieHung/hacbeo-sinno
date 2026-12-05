@@ -31,10 +31,10 @@ select public.lb_submit('00000000-0000-0000-0000-000000000000', :'ra2', '#3a3f8f
 select public.lb_submit(:'tb', '00000000-0000-0000-0000-000000000000', '#3a3f8f', 50, 0, 50, 10);
 select public.lb_submit(:'tb', null, '#3a3f8f', 50, 0, 50, 10);
 
-\echo '10 cheats on a real 40 s run of B — expect: implausible x4, then lb_score_sum violation'
+\echo '10 cheats on a real 40 s run of B — expect: too_long, implausible x3, too_long, implausible, ok, too_long, then lb_score_sum violation'
 select public.lb_start() as rb1 \gset
 reset role; update public.lb_starts set started_at = now() - interval '40 seconds' where id = :'rb1'; set role anon;
-\echo '   claims 2 h of running (the old hole: 1.1 million points with no waiting)'
+\echo '   claims 2 h of running (the old hole: 1.1 million points with no waiting) — too_long'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 1109120, 100830, 100820, 7200);
 \echo '   claims 300 s on a 40 s clock'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 3000, 0, 3000, 300);
@@ -42,11 +42,16 @@ select public.lb_submit(:'tb', :'rb1', '#d8392f', 3000, 0, 3000, 300);
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 2000, 0, 2000, 40);
 \echo '   200 envelopes over 200 m (max 130)'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 2200, 200, 200, 40);
-\echo '   2026-12-05 "vapco": 39230 m, 28995 envelopes on a real ~50 min clock (74 per 100 m) — expect implausible'
+\echo '   2026-12-05 "vapco": 39230 m, 28995 envelopes in 2936 s on a real ~50 min clock — expect too_long'
 reset role; update public.lb_starts set started_at = now() - interval '3000 seconds' where id = :'rb1'; set role anon;
-select public.lb_submit(:'tb', :'rb1', '#d8392f', 329180, 28995, 39230, 2950);
-\echo '   the same distance with 45 per 100 m (a perfect player) — expect ok, so roll it back'
-begin; select public.lb_submit(:'tb', :'rb1', '#d8392f', 215765, 17653, 39235, 2950) ->> 'run_rank' as perfect_ok; rollback;
+select public.lb_submit(:'tb', :'rb1', '#d8392f', 329180, 28995, 39230, 2936);
+reset role; update public.lb_starts set started_at = now() - interval '920 seconds' where id = :'rb1'; set role anon;
+\echo '   vapco-style 74 envelopes per 100 m on a full 15 min run (11750 m) — expect implausible'
+select public.lb_submit(:'tb', :'rb1', '#d8392f', 98700, 8695, 11750, 900);
+\echo '   a perfect 15 min run: 11750 m, 45 envelopes per 100 m — expect ok, so roll it back'
+begin; select public.lb_submit(:'tb', :'rb1', '#d8392f', 64620, 5287, 11750, 900) ->> 'run_rank' as perfect_ok; rollback;
+\echo '   901 s of running — expect too_long'
+select public.lb_submit(:'tb', :'rb1', '#d8392f', 1100, 10, 1000, 901);
 reset role; update public.lb_starts set started_at = now() - interval '40 seconds' where id = :'rb1'; set role anon;
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 99999, 0, 200, 40);
 \echo '11 expect run_rank 1 for B with 300 on the same run (errors above rolled back, so the run id is still good)'

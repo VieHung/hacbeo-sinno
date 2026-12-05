@@ -192,7 +192,7 @@ end $$;
 drop function if exists public.lb_submit(uuid, text, integer, integer, integer, integer);
 
 -- Record a finished run started with lb_start. Errors: bad_session, bad_run (unknown or already used run id),
--- run_expired (> 2 h), too_fast, implausible (more seconds / metres / envelopes than possible), or a
+-- run_expired (> 2 h), too_fast, too_long (> 15 min of running), implausible (more seconds / metres / envelopes than possible), or a
 -- check-constraint violation. Any error rolls back, so the run id stays usable for a retry.
 -- Returns {run_rank (this run), name, best, rank (of the player's best)}.
 create or replace function public.lb_submit(p_token uuid, p_run uuid, p_hood text, p_score integer, p_env integer,
@@ -208,6 +208,7 @@ begin
     raise exception 'too_fast';
   end if;
   -- dur is whole running seconds (rounded); the server's clock also covers the 3 s countdown, pauses and latency
+  if p_dur > 900 then raise exception 'too_long'; end if;   -- the game ends every run at 15 min (index.html MAXT)
   if p_dur > v_secs + 3
      or p_dist > public.lb_max_dist(p_dur + 0.5) * 1.01 + 3
      or p_env > public.lb_max_env(p_dist) then
