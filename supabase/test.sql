@@ -40,8 +40,14 @@ select public.lb_submit(:'tb', :'rb1', '#d8392f', 1109120, 100830, 100820, 7200)
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 3000, 0, 3000, 300);
 \echo '   2000 m in 40 s (max ≈ 291)'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 2000, 0, 2000, 40);
-\echo '   200 envelopes over 200 m (max 156)'
+\echo '   200 envelopes over 200 m (max 130)'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 2200, 200, 200, 40);
+\echo '   2026-12-05 "vapco": 39230 m, 28995 envelopes on a real ~50 min clock (74 per 100 m) — expect implausible'
+reset role; update public.lb_starts set started_at = now() - interval '3000 seconds' where id = :'rb1'; set role anon;
+select public.lb_submit(:'tb', :'rb1', '#d8392f', 329180, 28995, 39230, 2950);
+\echo '   the same distance with 45 per 100 m (a perfect player) — expect ok, so roll it back'
+begin; select public.lb_submit(:'tb', :'rb1', '#d8392f', 215765, 17653, 39235, 2950) ->> 'run_rank' as perfect_ok; rollback;
+reset role; update public.lb_starts set started_at = now() - interval '40 seconds' where id = :'rb1'; set role anon;
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 99999, 0, 200, 40);
 \echo '11 expect run_rank 1 for B with 300 on the same run (errors above rolled back, so the run id is still good)'
 select public.lb_submit(:'tb', :'rb1', '#d8392f', 300, 10, 200, 40);
@@ -101,7 +107,7 @@ reset role; update public.lb_players set banned = false where email = 'b@x.com';
 \echo '23 (owner) players: email stored lower-case, PIN hashed, A locked; runs carry the server clock'
 select email, name, left(pin_hash, 7) as hash, fails, locked_until is not null as locked, banned from public.lb_players order by email;
 select p.name, r.score, r.dur, r.secs from public.lb_runs r join public.lb_players p on p.id = r.player_id order by r.id;
-\echo '24 (owner) the physics bounds: max metres at 10 / 100 / 600 s; max envelopes over 200 m'
+\echo '24 (owner) the physics bounds: max metres at 10 / 100 / 600 s (59 / 950 / 7700); max envelopes over 200 m (130)'
 select round(public.lb_max_dist(10), 1) d10, public.lb_max_dist(100) d100, public.lb_max_dist(600) d600, public.lb_max_env(200) e200;
 \echo '25 (owner) admin.sql queries run'
 \i supabase/admin.sql

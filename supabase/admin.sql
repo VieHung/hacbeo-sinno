@@ -15,7 +15,7 @@ order by p.banned, b.score desc, b.created_at asc;
 -- 2. Runs worth a look before handing out prizes, most suspicious first.
 --    pct_max_dist: share of the most metres the game's physics allow in that many seconds (≈ 85–95 % is a strong
 --    runner who rarely got slowed; 100 % means never slowed down at all).
---    env_per_100m: envelopes per 100 m (the physical cap is 75).
+--    env_per_100m: envelopes per 100 m (real players 19–34; a perfect player ~45; the server caps at 50).
 --    secs null: submitted before the server clocked runs (no timing proof).
 select p.name, p.email, r.score, r.dist, r.env, r.dur, r.secs,
        round(100 * r.dist / nullif(public.lb_max_dist(r.dur + 0.5), 0)) as pct_max_dist,
@@ -23,7 +23,8 @@ select p.name, p.email, r.score, r.dist, r.env, r.dur, r.secs,
        r.created_at at time zone 'Asia/Ho_Chi_Minh'                    as luc,
        r.id as run_id
 from public.lb_runs r join public.lb_players p on p.id = r.player_id
-order by (r.secs is null) desc, r.dist / nullif(public.lb_max_dist(r.dur + 0.5), 0) desc nulls last, r.score desc
+order by (r.secs is null) desc,   -- worst of: distance vs the speed curve, envelopes vs a perfect player (45 per 100 m)
+         greatest(r.dist / nullif(public.lb_max_dist(r.dur + 0.5), 0), r.env / nullif(0.45 * r.dist, 0)) desc nulls last, r.score desc
 limit 50;
 
 -- 3. All runs of one player.

@@ -94,9 +94,11 @@ grant select on public.leaderboard to anon, authenticated;
 create or replace function public.lb_max_dist(s numeric) returns numeric
 language sql immutable as $$
   select case when s <= 100 then 0.5 * (11 * s + 0.08 * s * s) else 950 + 13.5 * (s - 100) end $$;
---  obstacle rows are ≥ 16 u (8 m) apart and a row holds at most 6 envelopes.
+--  envelopes: a perfect player (takes every envelope and every fly power-up, never slowed) averages ~45 per 100 m
+--  (tools/envsim.py replays spawnRow); real players score 19–34. Cap: 50 per 100 m, + 30 for short-run luck.
+--  (Was 0.75·d + 6 — "every row holds 6" — which let a forged 74 per 100 m through on 2026-12-05.)
 create or replace function public.lb_max_env(d numeric) returns numeric
-language sql immutable as $$ select floor(d * 0.75) + 6 $$;
+language sql immutable as $$ select floor(d * 0.5) + 30 $$;
 create or replace function public.lb_rank(p_score integer) returns integer
 language sql stable security definer set search_path = public as $$
   select 1 + count(*)::int from public.leaderboard where score > p_score $$;
